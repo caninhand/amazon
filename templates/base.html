@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Discover the best Amazon affiliate deals and top-rated products curated just for you. High-quality reviews and exclusive discounts." />
+    <title>{% block title %}Caninhand – Best Amazon Deals{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- ── NAVBAR ─────────────────────────────────────────── -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="{% url 'home' %}" class="nav-logo">
+                <span class="logo-icon">⚡</span>
+                <span>Canin<span class="accent">hand</span></span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{% url 'home' %}#featured">Products</a></li>
+                <li><a href="{% url 'home' %}#compare">Compare</a></li>
+                <li><a href="{% url 'home' %}#deals">Deals</a></li>
+                <li><a href="{% url 'home' %}#testimonials">Reviews</a></li>
+
+                {# ── Admin-only: Add Product ── #}
+                {% if user.is_authenticated and user.is_staff %}
+                <li><a href="{% url 'add_product' %}" class="nav-cta">➕ Add Product</a></li>
+                {% endif %}
+            </ul>
+
+            <!-- Auth Controls (desktop) -->
+            <div class="nav-auth">
+                {% if user.is_authenticated %}
+                    <div class="user-menu" id="userMenu">
+                        <button class="user-avatar-btn" id="userMenuBtn" aria-label="User menu">
+                            <span class="user-avatar-initials">{{ user.username|slice:":2"|upper }}</span>
+                            {% if user.is_staff or user.is_superuser %}
+                            <span class="admin-tag">ADMIN</span>
+                            {% endif %}
+                            <span class="chevron">▾</span>
+                        </button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="dropdown-header">
+                                <div class="dropdown-name">{{ user.username }}</div>
+                                <div class="dropdown-role">
+                                    {% if user.is_superuser %}Superuser{% elif user.is_staff %}Staff{% else %}Member{% endif %}
+                                </div>
+                            </div>
+                            {% if user.is_staff %}
+                            <a href="{% url 'add_product' %}" class="dropdown-item">➕ Add Product</a>
+                            <a href="/admin/" class="dropdown-item">⚙️ Django Admin</a>
+                            <div class="dropdown-divider"></div>
+                            {% endif %}
+                            <a href="{% url 'logout' %}" class="dropdown-item dropdown-logout">🚪 Sign Out</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-ghost btn-sm nav-login-btn">Sign In</a>
+                {% endif %}
+            </div>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ── MAIN CONTENT ───────────────────────────────────── -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ── FOOTER ─────────────────────────────────────────── -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="{% url 'home' %}" class="nav-logo" style="display:inline-flex; margin-bottom:1rem;">
+                        <span class="logo-icon">⚡</span>
+                        <span>Canin<span class="accent">hand</span></span>
+                    </a>
+                    <p class="footer-tagline">Your trusted source for the best Amazon deals and product reviews.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#featured">Products</a></li>
+                        <li><a href="#deals">Deals</a></li>
+                        <li><a href="#testimonials">Reviews</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Disclaimer</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p class="affiliate-disclaimer">
+                    <strong>Amazon Affiliate Disclaimer:</strong> As an Amazon Associate, I earn from qualifying purchases. Product prices and availability are accurate as of the date/time indicated and are subject to change.
+                </p>
+                <p class="copyright">&copy; 2026 Caninhand. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ── SCRIPTS ────────────────────────────────────────── -->
+    <script src="{% static 'js/script.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

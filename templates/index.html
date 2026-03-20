@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Caninhand – Best Amazon Deals & Top Products{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO SECTION ──────────────────────────────────────── -->
+<section class="hero" id="hero">
+    <div class="hero-bg"></div>
+    <div class="container hero-content reveal">
+        <span class="hero-badge">🔥 Limited Time Offers</span>
+        <h1 class="hero-title">Best Deals on <span class="accent">Top Products</span></h1>
+        <p class="hero-sub">Handpicked, top-rated Amazon products — reviewed by experts, loved by thousands. Save big every day.</p>
+        <div class="hero-actions">
+            <a href="#featured" class="btn btn-primary btn-animated">Check Latest Deals</a>
+            <a href="#compare" class="btn btn-ghost">Compare Products</a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Products</span></div>
+            <div class="stat"><span class="stat-num">4.8★</span><span class="stat-label">Avg Rating</span></div>
+            <div class="stat"><span class="stat-num">50K+</span><span class="stat-label">Happy Customers</span></div>
+        </div>
+    </div>
+    <div class="hero-scroll">
+        <a href="#featured"><span class="scroll-arrow">↓</span></a>
+    </div>
+</section>
+
+<!-- ── FEATURED PRODUCTS ─────────────────────────────────── -->
+<section class="section" id="featured">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-badge">⭐ Top Picks</span>
+            <h2 class="section-title">Featured Products</h2>
+            <p class="section-sub">Curated bestsellers with exceptional reviews and unbeatable prices</p>
+        </div>
+
+        {% if featured_products %}
+        <div class="products-grid">
+            {% for product in featured_products %}
+            <div class="product-card reveal">
+                <div class="card-image-wrap">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="card-img" loading="lazy" />
+                    {% else %}
+                    <div class="card-img-placeholder">📦</div>
+                    {% endif %}
+                    {% if product.featured %}
+                    <span class="badge-featured">Featured</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ product.name }}</h3>
+                    <p class="card-desc">{{ product.description|truncatechars:90 }}</p>
+                    <div class="card-rating">
+                        <span class="stars">
+                            {% for i in product.rating_range %}★{% endfor %}{% for i in product.empty_stars %}☆{% endfor %}
+                        </span>
+                        <span class="rating-num">{{ product.rating }}/5</span>
+                    </div>
+                    <div class="card-footer">
+                        {% if product.price %}<span class="card-price">{{ product.price }}</span>{% endif %}
+                        <a href="{{ product.affiliate_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buy on Amazon →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state reveal">
+            <div class="empty-icon">📦</div>
+            <h3>No products yet</h3>
+            <p>Add products through the <a href="/add-product/">admin panel</a> to see them here.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── COMPARISON TABLE ──────────────────────────────────── -->
+<section class="section section-dark" id="compare">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-badge">📊 Side-by-Side</span>
+            <h2 class="section-title">Product Comparison</h2>
+            <p class="section-sub">Compare top products at a glance and pick your favourite</p>
+        </div>
+
+        {% if all_products %}
+        <div class="table-wrap reveal">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Image</th>
+                        <th>Description</th>
+                        <th>Price</th>
+                        <th>Rating</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in all_products %}
+                    <tr class="{% if forloop.first %}best-row{% endif %}">
+                        <td>
+                            <span class="product-name">{{ product.name }}</span>
+                            {% if forloop.first %}<span class="best-badge">🏆 Best</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="table-img" />
+                            {% else %}
+                            <span class="table-placeholder">📦</span>
+                            {% endif %}
+                        </td>
+                        <td class="table-desc">{{ product.description|truncatechars:70 }}</td>
+                        <td class="table-price">{% if product.price %}{{ product.price }}{% else %}—{% endif %}</td>
+                        <td>
+                            <div class="table-stars">
+                                {% for i in product.rating_range %}★{% endfor %}{% for i in product.empty_stars %}☆{% endfor %}
+                                <span class="rating-num">{{ product.rating }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ product.affiliate_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buy →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state reveal">
+            <p>No products available for comparison yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── DEALS SECTION ─────────────────────────────────────── -->
+<section class="section deals-section" id="deals">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-badge">⏰ Flash Sale</span>
+            <h2 class="section-title">Limited Time Deals</h2>
+            <p class="section-sub">Don't miss out — these deals expire soon!</p>
+        </div>
+        <div class="countdown-wrap reveal">
+            <div class="countdown" id="countdown">
+                <div class="time-block"><span class="time-num" id="hours">00</span><span class="time-label">Hours</span></div>
+                <div class="time-sep">:</div>
+                <div class="time-block"><span class="time-num" id="minutes">00</span><span class="time-label">Minutes</span></div>
+                <div class="time-sep">:</div>
+                <div class="time-block"><span class="time-num" id="seconds">00</span><span class="time-label">Seconds</span></div>
+            </div>
+        </div>
+        <div class="deals-grid reveal">
+            <div class="deal-card">
+                <div class="deal-badge">-30% OFF</div>
+                <div class="deal-icon">🎧</div>
+                <h4>Premium Headphones</h4>
+                <p>Noise-cancelling, 40h battery, wireless comfort.</p>
+                <div class="deal-price"><span class="old-price">$129.99</span><span class="new-price">$89.99</span></div>
+                <a href="#featured" class="btn btn-primary btn-sm">Grab Deal →</a>
+            </div>
+            <div class="deal-card deal-highlight">
+                <div class="deal-badge">-45% OFF</div>
+                <div class="deal-icon">⌚</div>
+                <h4>Smart Watch Pro</h4>
+                <p>Health tracking, GPS, 7-day battery life.</p>
+                <div class="deal-price"><span class="old-price">$249.99</span><span class="new-price">$139.99</span></div>
+                <a href="#featured" class="btn btn-primary btn-sm">Grab Deal →</a>
+            </div>
+            <div class="deal-card">
+                <div class="deal-badge">-25% OFF</div>
+                <div class="deal-icon">📷</div>
+                <h4>Action Camera 4K</h4>
+                <p>Waterproof, wide angle, stabilised footage.</p>
+                <div class="deal-price"><span class="old-price">$199.99</span><span class="new-price">$149.99</span></div>
+                <a href="#featured" class="btn btn-primary btn-sm">Grab Deal →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── TESTIMONIALS ──────────────────────────────────────── -->
+<section class="section section-dark" id="testimonials">
+    <div class="container">
+        <div class="section-header reveal">
+            <span class="section-badge">💬 Reviews</span>
+            <h2 class="section-title">What People Say</h2>
+            <p class="section-sub">Real reviews from real customers who found great deals through Caninhand</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card reveal">
+                <div class="stars accent-stars">★★★★★</div>
+                <p class="testimonial-text">"Caninhand saved me over $200 on my last purchase! The product reviews are accurate and the deals are genuinely the best I've found online."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">SM</div>
+                    <div>
+                        <div class="author-name">Sarah Mitchell</div>
+                        <div class="author-role">Verified Buyer</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="stars accent-stars">★★★★★</div>
+                <p class="testimonial-text">"I was skeptical at first but the comparison table made choosing so easy. Got the perfect laptop stand at half the price. Highly recommended!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">JR</div>
+                    <div>
+                        <div class="author-name">James Rodriguez</div>
+                        <div class="author-role">Tech Enthusiast</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal">
+                <div class="stars accent-stars">★★★★☆</div>
+                <p class="testimonial-text">"Great selection of products and the ratings match my experience. Found three products I now use daily. Will definitely keep coming back!"</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">EC</div>
+                    <div>
+                        <div class="author-name">Emily Chen</div>
+                        <div class="author-role">Home & Living</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── EMAIL SUBSCRIPTION ────────────────────────────────── -->
+<section class="section subscribe-section">
+    <div class="container">
+        <div class="subscribe-card reveal">
+            <div class="subscribe-content">
+                <span class="section-badge">📧 Newsletter</span>
+                <h2>Get Deals Straight to Your Inbox</h2>
+                <p>Subscribe and be the first to know about flash sales, new arrivals, and exclusive discounts.</p>
+            </div>
+            <div class="subscribe-form">
+                <div class="form-row">
+                    <input type="email" id="subscribeEmail" placeholder="Enter your email address" class="subscribe-input" />
+                    <button class="btn btn-primary btn-animated" onclick="handleSubscribe()">Subscribe →</button>
+                </div>
+                <p class="subscribe-note">📩 No spam, ever. Unsubscribe anytime.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

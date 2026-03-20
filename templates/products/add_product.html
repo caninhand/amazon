@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Add Product – Caninhand Admin{% endblock %}
+
+{% block extra_head %}
+<style>
+.add-product-page {
+    min-height: 100vh;
+    padding: 120px 0 60px;
+    background: var(--bg-primary);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-product-page">
+    <div class="container" style="max-width:680px;">
+
+        <!-- Header -->
+        <div class="section-header" style="margin-bottom:2rem; text-align:center;">
+            <span class="section-badge">🛒 Admin Panel</span>
+            <h1 class="section-title" style="font-size:2rem;">Add New Product</h1>
+            <p class="section-sub">Fill in the details below to add a product to your store</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages-box">
+            {% for message in messages %}
+            <div class="message message-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Main Card Form -->
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" id="productForm" novalidate>
+                {% csrf_token %}
+
+                <!-- Image Upload Preview -->
+                <div class="form-group">
+                    <label class="form-label">Product Image <span class="required">*</span></label>
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('image-upload').click()">
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+                            <div class="upload-icon">📷</div>
+                            <p>Click to upload image</p>
+                            <span>JPG, PNG, WebP • Max 5MB</span>
+                        </div>
+                        <img id="imagePreview" class="image-preview" src="" alt="Preview" style="display:none;" />
+                    </div>
+                    {{ form.image }}
+                    {% if form.image.errors %}
+                    <span class="field-error">{{ form.image.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Product Name -->
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.name.id_for_label }}">Product Name <span class="required">*</span></label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <span class="field-error">{{ form.name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Description <span class="required">*</span></label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <span class="field-error">{{ form.description.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Affiliate Link -->
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.affiliate_link.id_for_label }}">Amazon Affiliate Link <span class="required">*</span></label>
+                    {{ form.affiliate_link }}
+                    {% if form.affiliate_link.errors %}
+                    <span class="field-error">{{ form.affiliate_link.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Price + Rating side by side -->
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.price.id_for_label }}">Price</label>
+                        {{ form.price }}
+                        {% if form.price.errors %}
+                        <span class="field-error">{{ form.price.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.rating.id_for_label }}">Rating (0–5) <span class="required">*</span></label>
+                        {{ form.rating }}
+                        {% if form.rating.errors %}
+                        <span class="field-error">{{ form.rating.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Featured Toggle -->
+                <div class="form-group form-check-group">
+                    <div class="check-wrap">
+                        {{ form.featured }}
+                        <label class="form-label check-label" for="{{ form.featured.id_for_label }}">
+                            Mark as Featured Product
+                            <span class="check-hint">Featured products appear in the hero grid</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-animated btn-full">
+                        <span>Add Product</span>
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-ghost btn-full">← Back to Store</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Image upload preview
+document.getElementById('image-upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert('File is too large. Please choose an image under 5MB.');
+        this.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('uploadPlaceholder');
+        preview.src = ev.target.result;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
+        document.getElementById('uploadArea').classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+});
+
+// Drag and drop support
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+        const input = document.getElementById('image-upload');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+{% endblock %}
